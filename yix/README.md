@@ -24,7 +24,7 @@ Yix programs **cannot** access:
 A Yix program is a YAML mapping with three keys:
 
 - `imports`: a map of strings, where each value is a string describing an import.
-- `exports`: a map of strings to expressions.
+- `exports`: a single expression.
 
 The AST root for evaluation is whatever is placed in `exports`.
 
@@ -32,8 +32,7 @@ The AST root for evaluation is whatever is placed in `exports`.
 imports:
   std: "builtin://std"
 exports:
-  main:
-    ref: "answer"
+  ref: "answer"
 ```
 
 ## Values
