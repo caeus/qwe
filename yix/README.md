@@ -62,9 +62,10 @@ Yix is expression-centric. Each expression is represented as a YAML mapping with
 
 ### Literals
 
+Literals use `lit:` and whatever value follows is taken as-is (no further parsing).
+
 ```yaml
-lit:
-  json: { "hello": "world", "ok": true }
+lit: "hello world"
 ```
 
 ### References
@@ -79,8 +80,8 @@ Function application is a non-empty array of expressions. The first element is t
 
 ```yaml
 - ref: "add"
-- lit: { json: 1 }
-- lit: { json: 2 }
+- lit: 1
+- lit: 2
 ```
 
 ### Lambdas
@@ -100,9 +101,9 @@ A `do` expression evaluates a non-empty list of statements, followed by a final 
 do:
   - val:
       x:
-        lit: { json: 1 }
+        lit: 1
       y:
-        lit: { json: 2 }
+        lit: 2
   - fn:
       add:
         params: ["a", "b"]
@@ -122,8 +123,8 @@ A `val` statement is a map of eager bindings. None of the bindings can see each 
 
 ```yaml
 val:
-  x: { lit: { json: 1 } }
-  y: { lit: { json: 2 } }
+  x: { lit: 1 }
+  y: { lit: 2 }
 ```
 
 #### `fn` Statements
@@ -166,4 +167,3 @@ The error representation is implementation-defined for now.
 
 - Evaluation is deterministic and side-effect-free.
 - Results can be cached by hashing the normalized AST and any provided input values.
-
