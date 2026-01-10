@@ -1,13 +1,23 @@
 # Yix Language Spec (Draft)
 
-Yix is a small, deterministic, pure language whose AST is expressed directly in YAML. It evaluates to JSON values and disallows any effects (no I/O, no randomness, no environment access, no filesystem access).
+Yix is a small, deterministic, pure language whose AST is expressed directly in YAML. Programs evaluate to JSON values and are designed to be cacheable and fully reproducible.
 
 ## Goals
 
-- **Deterministic evaluation**: same input yields the same output.
+- **Deterministic evaluation**: identical inputs produce identical outputs.
 - **Cacheable results**: evaluation can be memoized by AST + inputs.
-- **Pure semantics**: no side effects, no external state.
+- **Pure semantics**: no side effects or external state.
 - **YAML-native AST**: the program structure is expressed as YAML nodes, not embedded code strings.
+
+## Non-Goals / Explicit Restrictions
+
+Yix programs **cannot** access:
+
+- The filesystem
+- The network
+- Environment variables
+- Time or randomness
+- Any other external state
 
 ## Values
 
@@ -20,17 +30,18 @@ Yix evaluates to JSON values:
 - `array`
 - `object`
 
-Functions are values only during evaluation and cannot be serialized as JSON outputs.
+Functions exist only during evaluation and are not JSON-serializable outputs.
 
 ## Evaluation Model
 
 - **Call-by-value (strict)**
 - **Pure**: no observable effects
 - **Deterministic**: no hidden state
+- **No iteration constructs**: recursion is used for repetition
 
-## AST Nodes
+## AST Shape
 
-Each expression is represented as a YAML mapping with exactly one top-level key indicating the node type.
+Every expression is a YAML mapping with **exactly one** top-level key indicating the node type. All node payloads must follow the shapes below.
 
 ### Literal
 
@@ -83,6 +94,8 @@ let:
 ```
 
 ### Letrec (recursive)
+
+Bindings in `letrec` may reference each other, including self-reference for recursion. Implementations should allow recursive references to functions.
 
 ```yaml
 letrec:
@@ -148,7 +161,7 @@ host:
 
 ## Name Resolution
 
-- `var` nodes resolve identifiers in the current lexical environment.
+- `var` resolves identifiers in the current lexical environment.
 - `let` introduces non-recursive bindings.
 - `letrec` introduces recursive bindings, primarily for self-referential functions.
 
