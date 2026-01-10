@@ -73,19 +73,19 @@ lit: "hello world"
 
 ### List Literals
 
-Lists are expressions so their elements can be expressions. Lists also support spread elements using `*:` to splice another list.
+Lists are expressions so their elements can be expressions. Lists also support spread elements using `...:` to splice another list.
 
 ```yaml
 list:
   - { lit: 1 }
   - { ref: "x" }
   - [ { ref: "add" }, { lit: 2 }, { lit: 3 } ]
-  - { "*": { ref: "rest" } }
+  - { "...": { ref: "rest" } }
 ```
 
 ### Dict Literals
 
-Dicts are expressions so their values can be expressions. Dicts are represented as a list of `{ k, v }` entries and can include spreads using `*:` to merge another dict.
+Dicts are expressions so their values can be expressions. Dicts are represented as a list of `{ k, v }` entries and can include spreads using `...:` to merge another dict.
 
 ```yaml
 dict:
@@ -95,7 +95,7 @@ dict:
     v: { ref: "n" }
   - k: { lit: "total" }
     v: [ { ref: "add" }, { ref: "a" }, { ref: "b" } ]
-  - { "*": { ref: "more" } }
+  - { "...": { ref: "more" } }
 ```
 
 ### References
@@ -116,11 +116,11 @@ Function application is a non-empty array of expressions. The first element is t
 
 ### Lambdas
 
-Lambdas may include a rest parameter using `*:` in the params list.
+Lambdas may include a rest parameter using `...:` in the params list.
 
 ```yaml
 fn:
-  params: ["x", { "*": "rest" }]
+  params: ["x", { "...": "rest" }]
   value:
     ref: "x"
 ```
