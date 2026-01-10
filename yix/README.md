@@ -111,10 +111,7 @@ do:
           - ref: "plus"
           - ref: "a"
           - ref: "b"
-  -
-    - ref: "add"
-    - ref: "x"
-    - ref: "y"
+  - [ { ref: "add" }, { ref: "x" }, { ref: "y" } ]
 ```
 
 #### `val` Statements
@@ -142,9 +139,7 @@ fn:
     params: ["n"]
     body:
       - ref: "even"
-      -
-        - ref: "dec"
-        - ref: "n"
+      - [ { ref: "dec" }, { ref: "n" } ]
 ```
 
 ## Name Resolution
