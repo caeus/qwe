@@ -89,7 +89,7 @@ Function application is a non-empty array of expressions. The first element is t
 ```yaml
 fn:
   params: ["x", "y"]
-  body:
+  value:
     ref: "x"
 ```
 
@@ -107,7 +107,7 @@ do:
   - fn:
       add:
         params: ["a", "b"]
-        body:
+        value:
           - ref: "plus"
           - ref: "a"
           - ref: "b"
@@ -132,12 +132,12 @@ A `fn` statement is a map of function bindings. All bound functions can see each
 fn:
   even:
     params: ["n"]
-    body:
+    value:
       - ref: "isZero"
       - ref: "n"
   odd:
     params: ["n"]
-    body:
+    value:
       - ref: "even"
       - [ { ref: "dec" }, { ref: "n" } ]
 ```
