@@ -50,10 +50,10 @@ lit:
   json: { "hello": "world", "ok": true }
 ```
 
-### Variable
+### Reference
 
 ```yaml
-var: "x"
+ref: "x"
 ```
 
 ### Function (lambda)
@@ -62,7 +62,7 @@ var: "x"
 fn:
   params: ["x", "y"]
   body:
-    var: "x"
+    ref: "x"
 ```
 
 ### Call
@@ -70,7 +70,7 @@ fn:
 ```yaml
 call:
   fn:
-    var: "f"
+    ref: "f"
   args:
     - lit:
         json: 1
@@ -90,7 +90,7 @@ let:
       lit:
         json: 2
   body:
-    var: "x"
+    ref: "x"
 ```
 
 ### Letrec (recursive)
@@ -107,29 +107,29 @@ letrec:
           if:
             cond:
               call:
-                fn: { var: "eq" }
+                fn: { ref: "eq" }
                 args:
-                  - { var: "n" }
+                  - { ref: "n" }
                   - { lit: { json: 0 } }
             then: { lit: { json: 1 } }
             else:
               call:
-                fn: { var: "mul" }
+                fn: { ref: "mul" }
                 args:
-                  - { var: "n" }
+                  - { ref: "n" }
                   -
                     call:
-                      fn: { var: "fact" }
+                      fn: { ref: "fact" }
                       args:
                         -
                           call:
-                            fn: { var: "sub" }
+                            fn: { ref: "sub" }
                             args:
-                              - { var: "n" }
+                              - { ref: "n" }
                               - { lit: { json: 1 } }
   body:
     call:
-      fn: { var: "fact" }
+      fn: { ref: "fact" }
       args: [{ lit: { json: 5 } }]
 ```
 
@@ -138,7 +138,7 @@ letrec:
 ```yaml
 if:
   cond:
-    var: "ok"
+    ref: "ok"
   then:
     lit:
       json: "yes"
@@ -161,7 +161,7 @@ host:
 
 ## Name Resolution
 
-- `var` resolves identifiers in the current lexical environment.
+- `ref` resolves identifiers in the current lexical environment.
 - `let` introduces non-recursive bindings.
 - `letrec` introduces recursive bindings, primarily for self-referential functions.
 
