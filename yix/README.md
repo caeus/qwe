@@ -68,6 +68,28 @@ Literals use `lit:` and whatever value follows is taken as-is (no further parsin
 lit: "hello world"
 ```
 
+### List Literals
+
+Lists are expressions so their elements can be expressions.
+
+```yaml
+list:
+  - { lit: 1 }
+  - { ref: "x" }
+  - [ { ref: "add" }, { lit: 2 }, { lit: 3 } ]
+```
+
+### Dict Literals
+
+Dicts are expressions so their values can be expressions.
+
+```yaml
+dict:
+  name: { lit: "yix" }
+  count: { ref: "n" }
+  total: [ { ref: "add" }, { ref: "a" }, { ref: "b" } ]
+```
+
 ### References
 
 ```yaml
