@@ -19,6 +19,23 @@ Yix programs **cannot** access:
 - Time or randomness
 - Any other external state
 
+## Program Shape
+
+A Yix program is a YAML mapping with three keys:
+
+- `imports`: a map of strings, where each value is a string describing an import.
+- `exports`: a map of strings to expressions.
+
+The AST root for evaluation is whatever is placed in `exports`.
+
+```yaml
+imports:
+  std: "builtin://std"
+exports:
+  main:
+    ref: "answer"
+```
+
 ## Values
 
 Yix evaluates to JSON values:
@@ -39,24 +56,34 @@ Functions exist only during evaluation and are not JSON-serializable outputs.
 - **Deterministic**: no hidden state
 - **No iteration constructs**: recursion is used for repetition
 
-## AST Shape
+## Expressions
 
-Every expression is a YAML mapping with **exactly one** top-level key indicating the node type. All node payloads must follow the shapes below.
+Yix is expression-centric. Each expression is represented as a YAML mapping with **exactly one** top-level key indicating the node type, except for function applications which are represented as non-empty arrays of expressions.
 
-### Literal
+### Literals
 
 ```yaml
 lit:
   json: { "hello": "world", "ok": true }
 ```
 
-### Reference
+### References
 
 ```yaml
 ref: "x"
 ```
 
-### Function (lambda)
+### Function Applications
+
+Function application is a non-empty array of expressions. The first element is the function expression, and the remaining elements are argument expressions.
+
+```yaml
+- ref: "add"
+- lit: { json: 1 }
+- lit: { json: 2 }
+```
+
+### Lambdas
 
 ```yaml
 fn:
@@ -65,113 +92,72 @@ fn:
     ref: "x"
 ```
 
-### Call
+### Do Expressions
+
+A `do` expression evaluates a non-empty list of statements, followed by a final expression. The last element in the list must be an expression.
 
 ```yaml
-call:
-  fn:
-    ref: "f"
-  args:
-    - lit:
-        json: 1
-    - lit:
-        json: 2
-```
-
-### Let (non-recursive)
-
-```yaml
-let:
-  bindings:
-    x:
-      lit:
-        json: 1
-    y:
-      lit:
-        json: 2
-  body:
-    ref: "x"
-```
-
-### Letrec (recursive)
-
-Bindings in `letrec` may reference each other, including self-reference for recursion. Implementations should allow recursive references to functions.
-
-```yaml
-letrec:
-  bindings:
-    fact:
-      fn:
-        params: ["n"]
+do:
+  - val:
+      x:
+        lit: { json: 1 }
+      y:
+        lit: { json: 2 }
+  - fn:
+      add:
+        params: ["a", "b"]
         body:
-          if:
-            cond:
-              call:
-                fn: { ref: "eq" }
-                args:
-                  - { ref: "n" }
-                  - { lit: { json: 0 } }
-            then: { lit: { json: 1 } }
-            else:
-              call:
-                fn: { ref: "mul" }
-                args:
-                  - { ref: "n" }
-                  -
-                    call:
-                      fn: { ref: "fact" }
-                      args:
-                        -
-                          call:
-                            fn: { ref: "sub" }
-                            args:
-                              - { ref: "n" }
-                              - { lit: { json: 1 } }
-  body:
-    call:
-      fn: { ref: "fact" }
-      args: [{ lit: { json: 5 } }]
+          - ref: "plus"
+          - ref: "a"
+          - ref: "b"
+  -
+    - ref: "add"
+    - ref: "x"
+    - ref: "y"
 ```
 
-### If
+#### `val` Statements
+
+A `val` statement is a map of eager bindings. None of the bindings can see each other.
 
 ```yaml
-if:
-  cond:
-    ref: "ok"
-  then:
-    lit:
-      json: "yes"
-  else:
-    lit:
-      json: "no"
+val:
+  x: { lit: { json: 1 } }
+  y: { lit: { json: 2 } }
 ```
 
-### Host Function Call
+#### `fn` Statements
 
-Host functions are pure, deterministic primitives provided by the host environment.
+A `fn` statement is a map of function bindings. All bound functions can see each other (recursive scope).
 
 ```yaml
-host:
-  name: "sha256"
-  args:
-    - lit:
-        json: "hello"
+fn:
+  even:
+    params: ["n"]
+    body:
+      - ref: "isZero"
+      - ref: "n"
+  odd:
+    params: ["n"]
+    body:
+      - ref: "even"
+      -
+        - ref: "dec"
+        - ref: "n"
 ```
 
 ## Name Resolution
 
 - `ref` resolves identifiers in the current lexical environment.
-- `let` introduces non-recursive bindings.
-- `letrec` introduces recursive bindings, primarily for self-referential functions.
+- `val` introduces non-recursive bindings.
+- `fn` introduces recursive bindings for functions.
 
 ## Errors (Minimal)
 
 Evaluation may fail with errors such as:
 
-- Unknown variable
+- Unknown reference
 - Wrong arity
-- Unknown host function
 - Invalid AST shape
 
 The error representation is implementation-defined for now.
@@ -180,5 +166,4 @@ The error representation is implementation-defined for now.
 
 - Evaluation is deterministic and side-effect-free.
 - Results can be cached by hashing the normalized AST and any provided input values.
-- Host functions must be pure and deterministic to preserve cacheability.
 
