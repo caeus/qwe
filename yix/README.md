@@ -142,6 +142,23 @@ fn:
       - [ { ref: "dec" }, { ref: "n" } ]
 ```
 
+### If Expressions
+
+An `if` expression is a list of `when` statements followed by a final expression used as the default when no `when` matches.
+
+```yaml
+if:
+  - when:
+      - ref: "isPositive"
+      - ref: "n"
+    then: { lit: "positive" }
+  - when:
+      - ref: "isZero"
+      - ref: "n"
+    then: { lit: "zero" }
+  - { lit: "negative" }
+```
+
 ## Name Resolution
 
 - `ref` resolves identifiers in the current lexical environment.
