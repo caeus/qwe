@@ -83,7 +83,7 @@ list:
     - ref: "add"
     - lit: 2
     - lit: 3
-  - "...":
+  - ...:
       ref: "rest"
 ```
 
@@ -107,7 +107,7 @@ dict:
       - ref: "add"
       - ref: "a"
       - ref: "b"
-  - "...":
+  - ...:
       ref: "more"
 ```
 
@@ -135,7 +135,7 @@ Lambdas may include a rest parameter using `...:` in the params list.
 fn:
   params:
     - "x"
-    - "...": "rest"
+    - ...: "rest"
   value:
     ref: "x"
 ```
