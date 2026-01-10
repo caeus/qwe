@@ -119,17 +119,19 @@ ref: "x"
 
 ### Function Applications
 
-Function application is a non-empty array of expressions. The first element is the function expression, and the remaining elements are argument expressions.
+Function application is a non-empty array of expressions. The first element is the function expression, and the remaining elements are argument expressions. Applications also support `...:` spreads to splice another list of arguments.
 
 ```yaml
 - ref: "add"
 - lit: 1
 - lit: 2
+- ...:
+    ref: "restArgs"
 ```
 
 ### Lambdas
 
-Lambdas may include a rest parameter using `...:` in the params list.
+Lambdas may include a rest parameter using `...:` in the params list. The rest parameter must be the final param.
 
 ```yaml
 fn:
